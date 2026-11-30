@@ -1,26 +1,96 @@
-import pandas as pd
 import sqlite3
+import pandas as pd
 from pathlib import Path
 
-# Create database folder
-Path("data/processed").mkdir(parents=True, exist_ok=True)
+# ==========================================
+# STEP 1: CREATE DATABASE FOLDER
+# ==========================================
 
-# Load cleaned CSV files
-subscribers = pd.read_csv("data/processed/subscribers_clean.csv")
-recharges = pd.read_csv("data/processed/recharges_clean.csv")
+Path("data").mkdir(parents=True, exist_ok=True)
 
-# Connect to SQLite database
-conn = sqlite3.connect("data/processed/tata_play.db")
+# ==========================================
+# STEP 2: LOAD CLEANED CSV FILES
+# ==========================================
 
-# Store data in database tables
-subscribers.to_sql("subscribers", conn, if_exists="replace", index=False)
-recharges.to_sql("recharges", conn, if_exists="replace", index=False)
+subscribers = pd.read_csv("data/clean/subscribers.csv")
+recharges = pd.read_csv("data/clean/recharges.csv")
+plans = pd.read_csv("data/clean/plans.csv")
 
-# Verify tables
-cursor = conn.cursor()
-cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
-print("Database tables:", cursor.fetchall())
+print("Cleaned CSV files loaded successfully.")
 
-conn.close()
+# ==========================================
+# STEP 3: CREATE SQLITE DATABASE
+# ==========================================
 
-print("Database created successfully!")
+database_path = "data/tataplay.db"
+
+connection = sqlite3.connect(database_path)
+
+# ==========================================
+# STEP 4: CREATE DATABASE TABLES
+# ==========================================
+
+subscribers.to_sql(
+    "subscribers",
+    connection,
+    if_exists="replace",
+    index=False
+)
+
+recharges.to_sql(
+    "recharges",
+    connection,
+    if_exists="replace",
+    index=False
+)
+
+plans.to_sql(
+    "plans",
+    connection,
+    if_exists="replace",
+    index=False
+)
+
+# ==========================================
+# STEP 5: VERIFY DATABASE TABLES
+# ==========================================
+
+cursor = connection.cursor()
+
+cursor.execute("""
+    SELECT name
+    FROM sqlite_master
+    WHERE type='table'
+""")
+
+tables = cursor.fetchall()
+
+print("\nDatabase tables created:")
+
+for table in tables:
+    print("-", table[0])
+
+# ==========================================
+# STEP 6: CHECK TABLE ROW COUNTS
+# ==========================================
+
+print("\n========== DATABASE SUMMARY ==========")
+
+for table_name in ["subscribers", "recharges", "plans"]:
+
+    cursor.execute(
+        f"SELECT COUNT(*) FROM {table_name}"
+    )
+
+    count = cursor.fetchone()[0]
+
+    print(f"{table_name}: {count} rows")
+
+# ==========================================
+# STEP 7: CLOSE CONNECTION
+# ==========================================
+
+connection.close()
+
+print("\nSQLite database created successfully!")
+print("Database location:", database_path)

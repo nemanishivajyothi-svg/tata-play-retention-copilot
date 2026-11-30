@@ -1,0 +1,2 @@
+model,threshold,TN,FP,FN,TP,accuracy,precision,recall,f1,total_cost
+Random Forest,0.3,310,67,29,74,0.8,0.524822695035461,0.7184466019417476,0.6065573770491803,54900
